@@ -9,6 +9,7 @@ import com.sky.context.BaseContext;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
@@ -85,5 +86,47 @@ public class  EmployeeServiceImpl implements EmployeeService {
         Page<Employee> page = employeeMapper.page(employeePageQueryDTO);
         return new PageResult(page.getTotal(),page.getResult());
     }
+
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        Employee employee = Employee.builder()
+                .status(status)
+                .id(id)
+                .updateTime(LocalDateTime.now())
+                .updateUser(BaseContext.getCurrentId())
+                .build();
+        employeeMapper.update(employee);
+    }
+
+    @Override
+    public Employee getById(Long id) {
+        return employeeMapper.getById(id);
+    }
+
+    @Override
+    public void update(EmployeeDTO employeeDTO) {
+        Employee employee = new Employee();
+        BeanUtils.copyProperties(employeeDTO,employee);
+        employee.setUpdateTime(LocalDateTime.now());
+        employee.setUpdateUser(BaseContext.getCurrentId());
+        employeeMapper.update(employee);
+
+    }
+
+//    @Override
+//    public void editPassword(PasswordEditDTO passwordEditDTO) {
+//        String oldPassword = getById(passwordEditDTO.getEmpId()).getPassword();
+//        String newPassword = DigestUtils.md5DigestAsHex(passwordEditDTO.getNewPassword().getBytes());
+//        if (passwordEditDTO.getOldPassword().equals(oldPassword)) {
+//            Employee employee = Employee.builder()
+//                    .id(BaseContext.getCurrentId())
+//                    .updateTime(LocalDateTime.now())
+//                    .updateUser(BaseContext.getCurrentId())
+//                    .password(newPassword)
+//                    .build();
+//            employeeMapper.update(employee);
+//        }else throw new BaseException("旧密码输入错误");
+//
+//    }
 
 }
